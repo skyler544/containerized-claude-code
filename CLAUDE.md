@@ -17,6 +17,9 @@ The container has GNU coreutils, findutils, grep, sed and gawk. It has no other
 language. Do not call python, node, php, perl, ruby, or a compiler. Do not call
 docker.
 
+The container also has glab. Its GitLab token can only read. Use glab to read
+merge requests, issues and pipelines. Do not try to change anything on GitLab.
+
 Do not run a command that only works on the host machine. If a task needs the
 host, tell the user and stop.
 

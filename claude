@@ -330,6 +330,16 @@ mask_tree "$HOST_WORKDIR" "$CONTAINER_WORKDIR" WORKSPACE_EXCLUDE_RELPATHS
 planning_directory "$HOME/planning" planning
 add_git_mount "$HOST_WORKDIR" "$CONTAINER_WORKDIR" WORKSPACE_EXCLUDE_RELPATHS GIT_EXCLUDE_RELPATHS
 
+# ── GitLab ────────────────────────────────────────────────────────────────────
+# The token comes from podman's secret store. Thus it is not in the argv, in
+# podman inspect, or in a shell history. GitLab refuses every write, because
+# the token has only the read_api scope.
+GITLAB_SECRET="gitlab_token"
+SECRETS=()
+if podman secret exists "$GITLAB_SECRET" 2>/dev/null; then
+    SECRETS=(--secret "$GITLAB_SECRET,type=env,target=GITLAB_TOKEN")
+fi
+
 # ── Run ───────────────────────────────────────────────────────────────────────
 COMMAND=(
     podman run
@@ -340,6 +350,7 @@ COMMAND=(
     --security-opt=no-new-privileges:true
     --network=bridge
     --env "CLAUDE_MASK_DIR=$CONTAINER_SESSION_DIR"
+    "${SECRETS[@]}"
     "${MOUNTS[@]}"
     "${SECRET_MASKS[@]}"
     --workdir "$CONTAINER_WORKDIR"

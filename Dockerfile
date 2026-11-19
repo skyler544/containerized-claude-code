@@ -10,6 +10,7 @@ RUN apk add --no-cache \
     findutils \
     gawk \
     git \
+    glab \
     grep \
     sed
 

@@ -142,6 +142,10 @@ build_fixture() {
 
     cat > "$TMP/bin/podman" <<'FAKE_PODMAN'
 #!/usr/bin/env bash
+if [[ "${1:-} ${2:-}" == "secret exists" ]]; then
+    [[ -n "${FAKE_SECRET:-}" && "${3:-}" == "$FAKE_SECRET" ]]
+    exit
+fi
 printf '%s\n' "$@" > "$PODMAN_ARGS"
 FAKE_PODMAN
     chmod +x "$TMP/bin/podman"
@@ -357,6 +361,13 @@ check "masks are never relabeled"                  lacks_spec '^/dev/null:.*:z$|
 run_wrapper "$REPO"
 check "no labels when SELinux is off"              lacks_spec ':z$|,z$'
 
+requirement "GitLab token"
+check "no secret flag without the secret"          lacks_spec '^--secret$'
+FAKE_SECRET=gitlab_token run_wrapper "$REPO"
+check "the secret becomes GITLAB_TOKEN"            has_arg "gitlab_token,type=env,target=GITLAB_TOKEN"
+check "no token value in the arguments"            lacks_spec 'GITLAB_TOKEN='
+run_wrapper "$REPO"
+
 requirement "Showing the command"
 check "prints it and starts no container"          prints_its_command
 
@@ -375,6 +386,8 @@ printf "status=%s\n"         "$(git status --short 2>&1 | tr "\n" ";")"
 git add newfile.txt >/dev/null 2>&1 && printf "git_write=allowed\n" \
                                     || printf "git_write=refused\n"
 printf "write_to_secret=%s\n" "$(echo probe > .env 2>&1 && wc -c < .env)"
+printf "glab_binary=%s\n"    "$(command -v glab)"
+printf "gitlab_token=%s\n"   "${GITLAB_TOKEN:+set}"
 '
 
 run_probe() {
@@ -382,8 +395,12 @@ run_probe() {
     local argument
     # No terminal, thus podman adds no -it and the output holds no carriage
     # returns.
+    # Podman finds its secrets through HOME, and the fixture HOME has none.
+    # The fake podman thus answers with the real state of the host.
+    local secret=""
+    podman secret exists gitlab_token 2>/dev/null && secret=gitlab_token
     mapfile -t printed < <( cd "$REPO" \
-        && HOME="$TMP/home" PATH="$TMP/bin:$PATH" \
+        && HOME="$TMP/home" PATH="$TMP/bin:$PATH" FAKE_SECRET="$secret" \
            CLAUDE_PRINT_COMMAND=1 bash "$WRAPPER" 2>/dev/null < /dev/null )
     for argument in "${printed[@]}"; do
         [[ "$argument" == "claude-cli:latest" ]] && break
@@ -420,6 +437,12 @@ else
     check "no excluded path is reported"           probe_denies '^status=.*[ /](\.env|\.npmrc|secrets|secrets\.json|\.ssh)(/[^;]*)?;|^status=.*[ /]\.claude/[^;]*;'
     check "the mask keeps its place"               probe_says '^secret_fs='
     check "committing is refused"                  probe_says '^git_write=refused$'
+    check "glab is installed"                      probe_says '^glab_binary=/usr/bin/glab$'
+    if podman secret exists gitlab_token 2>/dev/null; then
+        check "the token reaches the container"    probe_says '^gitlab_token=set$'
+    else
+        check "no token without the secret"        probe_says '^gitlab_token=$'
+    fi
     if (( FAILURES > BEFORE_PROBE )); then
         printf '\n  the container said:\n'
         sed 's/^/    /' "$TMP/probe"
