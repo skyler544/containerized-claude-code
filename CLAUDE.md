@@ -42,3 +42,7 @@ Do not write a comment that repeats the code.
 
 Do not narrate changes in comments. Do not write a comment about the previous
 version of the code. Git keeps that history.
+
+Do not relitigate decisions with comments. Either the code does the right thing,
+or it doesn't. If you add a comment stop and consider: is the structure
+inadequately communicating the requirements?
