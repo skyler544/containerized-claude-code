@@ -21,6 +21,23 @@ one argument per line, and starts nothing.
 
 Run `claude` from any directory you want to work in. The oauth flow should happen automatically on first run, but you may need to manually copy/paste the auth link and token.
 
+### Rules and hooks
+The wrapper mounts `CLAUDE.md` read only as the user level rules of the agent.
+The agent can ignore a rule in that file. A hook can not be ignored, because
+Claude Code runs it, not the agent.
+
+The comment rules are in the skill `skills/useful-comments`. The wrapper mounts
+it read only at `~/.claude/skills/useful-comments`. `CLAUDE.md` tells the agent
+to use the skill when it adds a comment. You can also call `/useful-comments`
+yourself.
+
+`hooks.json` holds the hooks. The wrapper mounts it read only and passes it
+with `--settings`. A `Stop` hook of type `agent` runs one time at the end of
+each turn. It finds the edits of the turn in the transcript and checks them
+with the skill, thus the rules have one source. If a new comment breaks a rule,
+the hook gives the reason to the agent. The agent then fixes the comment before
+the turn ends.
+
 ### Secret masking
 No secret of the host is mounted into the container. A bind mount cannot leave
 out a sub-path, thus each secret gets a second mount that covers it:
