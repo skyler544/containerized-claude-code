@@ -21,7 +21,7 @@ description: Rules for code comments. Use it when you add or change a code comme
 1. Find each code comment that the changes add or move. A comment that stays
    at its location is not new.
 2. Read the file as it is now. A comment that is not in the file now is gone.
-   Do not check it.
+   Do not check it. A file that does not exist now has no comments.
 3. Ignore all code that is not a comment. Ignore Markdown and other prose
    files.
 4. Apply each rule above to each new or moved comment.

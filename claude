@@ -7,18 +7,15 @@ IMAGE_TAG="latest"
 CLAUDE_HOME="$HOME/.cache/claude-home"
 
 # ── Agent rules ───────────────────────────────────────────────────────────────
-# The user level rules are this repository's CLAUDE.md. Text alone does not
-# bind the agent, thus hooks.json enforces some of the rules. Every project
-# gets the same files, and every start gets the committed state.
+# The user level rules are this repository's CLAUDE.md. Every project gets the
+# same files, and every start gets the committed state.
 WRAPPER_DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
 RULES_FILE="$WRAPPER_DIR/CLAUDE.md"
 CONTAINER_RULES_FILE="/home/claude/.claude/CLAUDE.md"
-HOOKS_FILE="$WRAPPER_DIR/hooks.json"
-CONTAINER_HOOKS_FILE="/home/claude/.claude/hooks.json"
 COMMENTS_SKILL_DIR="$WRAPPER_DIR/skills/useful-comments"
 CONTAINER_COMMENTS_SKILL_DIR="/home/claude/.claude/skills/useful-comments"
 
-for required in "$RULES_FILE" "$HOOKS_FILE" "$COMMENTS_SKILL_DIR/SKILL.md"; do
+for required in "$RULES_FILE" "$COMMENTS_SKILL_DIR/SKILL.md"; do
     if [[ ! -f "$required" ]]; then
         printf 'claude: no file at %s\n' "$required" >&2
         exit 1
@@ -332,7 +329,6 @@ add_bind_mount "$CLAUDE_HOME" /home/claude
 # Read only, thus a write by the agent fails and the repository stays the one
 # source of the rules.
 add_bind_mount "$RULES_FILE" "$CONTAINER_RULES_FILE" ro
-add_bind_mount "$HOOKS_FILE" "$CONTAINER_HOOKS_FILE" ro
 add_bind_mount "$COMMENTS_SKILL_DIR" "$CONTAINER_COMMENTS_SKILL_DIR" ro
 add_bind_mount "$HOST_WORKDIR" "$CONTAINER_WORKDIR"
 mask_tree "$HOST_WORKDIR" "$CONTAINER_WORKDIR" WORKSPACE_EXCLUDE_RELPATHS
@@ -365,7 +361,6 @@ COMMAND=(
     --workdir "$CONTAINER_WORKDIR"
     "$IMAGE_NAME:$IMAGE_TAG"
     --dangerously-skip-permissions
-    --settings "$CONTAINER_HOOKS_FILE"
     "$@"
 )
 
