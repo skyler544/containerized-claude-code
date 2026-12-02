@@ -7,14 +7,18 @@ description: Rules for code comments. Use it when you add or change a code comme
 
 ## Rules
 
-- Do not write a comment that repeats the code.
-- Do not narrate changes in comments. Do not write a comment about the
-  previous version of the code. Git keeps that history.
-- Do not relitigate decisions with comments. Either the code does the right
-  thing, or it doesn't.
-- If you add a comment, stop and consider: is the structure inadequately
-  communicating the requirements? If it is, change the structure. Then the
-  comment is not necessary.
+Every comment is suspect until proven useful. Remember that a comment always
+invites an argument about its meaning, while code just does what it does.
+
+1. Do not write a comment that repeats the code.
+2. Do not narrate changes in comments. Do not write a comment about the
+   previous version of the code. Git keeps that history.
+3. Do not relitigate decisions with comments. Either the code does the right
+   thing, or it doesn't.
+4. Do not write a comment that a structural change can replace. Before you keep a
+   comment, try to put its information into the code: rename a symbol, parameter or
+   request field, change a type, extract or split a function, or move code. If one
+   of these can carry the information, make the change and delete the comment.
 
 ## Check a set of changes
 
@@ -22,8 +26,5 @@ description: Rules for code comments. Use it when you add or change a code comme
    at its location is not new.
 2. Read the file as it is now. A comment that is not in the file now is gone.
    Do not check it. A file that does not exist now has no comments.
-3. Ignore all code that is not a comment. Ignore Markdown and other prose
-   files.
-4. Apply each rule above to each new or moved comment.
-5. For each bad comment, give the file, quote the comment and name the rule
-   that it breaks.
+3. Apply each rule above to each new or moved comment.
+4. Remove each bad comment and/or refactor the code according to rule 4.
