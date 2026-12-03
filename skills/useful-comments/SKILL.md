@@ -7,8 +7,8 @@ description: Rules for code comments. Use it when you add or change a code comme
 
 ## Rules
 
-Every comment is suspect until proven useful. Remember that a comment always
-invites an argument about its meaning, while code just does what it does.
+Every comment is suspect until proven useful. A comment always invites an
+argument about its meaning, while code just does what it does.
 
 1. Do not write a comment that repeats the code.
 2. Do not narrate changes in comments. Do not write a comment about the
@@ -28,3 +28,5 @@ invites an argument about its meaning, while code just does what it does.
    Do not check it. A file that does not exist now has no comments.
 3. Apply each rule above to each new or moved comment.
 4. Remove each bad comment and/or refactor the code according to rule 4.
+5. If any comments are still left, apply the skill a second time and judge the
+   leftover comments more critically.
